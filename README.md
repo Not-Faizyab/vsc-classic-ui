@@ -24,6 +24,7 @@ When the option disappears, Classic UI notices and asks before it touches any fi
 
 - **VS Code will say "Your Code installation appears to be corrupt".** That is the changed line. Turning Classic UI off restores the file exactly.
 - **VS Code must be able to write to its own folder.** Per-user installs are fine. Snap, Flatpak and Nix installs are read-only, so it can't work there.
+- **On a Mac**, VS Code keeps opening and updating as usual. The change does break the app's signature seal, so don't copy a changed VS Code to another Mac: macOS will call it "damaged" there. Download a fresh one instead.
 - It sets `window.density.layout` and `workbench.sizeCustomizations`, and puts your own values back when you turn it off.
 - The chat view keeps the new look.
 - No telemetry, no network requests, no dependencies.
@@ -35,8 +36,9 @@ Set `classicUI.mode` to `native` if you never want VS Code's files touched.
 | | Built-in option | Rebuilt look |
 |---|---|---|
 | Windows 10 | Yes | Yes |
+| Windows Server 2025 | Yes | Yes, also on Insiders |
 | Linux | Yes | Yes, also on Insiders |
-| macOS | Not yet | Not yet. The change breaks the app's signature seal, and what macOS makes of that is still to be tested |
+| macOS 26 (Apple silicon) | Yes | Yes, also on Insiders |
 
 The tests delete Microsoft's option from a real copy of VS Code, rename its internals, and then compare the rebuilt window with the real classic one.
 

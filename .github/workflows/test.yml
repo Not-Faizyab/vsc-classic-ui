@@ -24,7 +24,7 @@ jobs:
           - { include-os: mac, os: macos-latest, build: darwin-arm64 }
     name: ${{ matrix.include-os }} (${{ matrix.quality }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 12
+    timeout-minutes: 18
     defaults:
       run:
         shell: bash
@@ -51,10 +51,13 @@ jobs:
         run: |
           run="node e2e/run.js vscode classic-ui.vsix screenshots"
           if [ "${{ matrix.include-os }}" = linux ]; then xvfb-run -a -s "-screen 0 1400x900x24" $run; else $run; fi
-      - name: Does macOS still open VS Code after our change?
+      - name: Does macOS still open and update VS Code after our change?
         if: matrix.include-os == 'mac' && matrix.quality == 'stable' && !cancelled()
-        timeout-minutes: 5
-        run: bash e2e/mac-gatekeeper.sh vscode screenshots
+        timeout-minutes: 11
+        run: |
+          curl -sSLf --retry 3 -o old.zip "https://update.code.visualstudio.com/1.150.0/${{ matrix.build }}/stable"
+          mkdir old && ditto -x -k old.zip old && rm old.zip
+          bash e2e/mac-gatekeeper.sh vscode screenshots old
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
