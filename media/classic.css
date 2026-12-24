@@ -1,0 +1,260 @@
+/*
+ * Classic UI: restores the pre-"modern UI" look of VS Code.
+ *
+ * Every value is spelled out rather than relying on VS Code's own classic
+ * rules, so the overlay keeps working if those rules are deleted.
+ * Colours always come from the active theme (--vscode-*), never hard-coded.
+ */
+/* The class is repeated only to outrank VS Code's own !important rules. */
+.monaco-workbench.monaco-workbench.monaco-workbench.monaco-workbench.monaco-workbench.monaco-workbench.monaco-workbench {
+	background-color: var(--vscode-editor-background) !important;
+
+	/* Set by classic.js once VS Code's layout code uses the classic sizes; the fallbacks are the new ones */
+	--title-h: var(--classic-title-height, 32px);
+	--header-h: var(--classic-header-height, 28px);
+
+	/* ---------- Window frame: flush, square parts ---------- */
+	& .part:is(.sidebar, .auxiliarybar, .panel, .activitybar, .editor),
+	& .part.editor > .content,
+	& .part > .title {
+		border-radius: 0 !important;
+		box-shadow: none !important;
+		background-image: none !important;
+	}
+	& .part:is(.sidebar, .auxiliarybar, .panel, .activitybar)::before,
+	& .part:is(.sidebar, .auxiliarybar, .panel, .activitybar)::after { display: none !important; }
+
+	/* Reach the window edges and the status bar; the layout engine leaves gutters there */
+	& .part:is(.sidebar, .auxiliarybar, .panel, .activitybar, .editor) { margin: 0 !important; }
+	& .part:is(.sidebar, .auxiliarybar, .panel, .activitybar) { height: 100% !important; }
+	& .part:is(.sidebar, .auxiliarybar, .panel) { width: 100% !important; box-sizing: border-box !important; }
+	& .part > :is(.composite.title, .header-or-footer) {
+		height: var(--title-h) !important; box-sizing: border-box !important;
+		& > .title-label, & > .title-label h2 { line-height: var(--title-h) !important; }
+		& > .title-actions, & > .global-actions, & > .composite-bar-container { height: var(--title-h) !important; }
+	}
+
+	& .part.titlebar { border-bottom: 1px solid var(--vscode-titleBar-border, transparent) !important; }
+
+	& .part:is(.sidebar, .auxiliarybar, .panel, .editor) { border: 0 solid transparent !important; }
+	& .part:is(.sidebar, .auxiliarybar), & .part:is(.sidebar, .auxiliarybar) > .content { background-color: var(--vscode-sideBar-background) !important; }
+	& .part:is(.sidebar, .auxiliarybar).left { border-right: 1px solid var(--vscode-sideBar-border, transparent) !important; }
+	& .part:is(.sidebar, .auxiliarybar).right { border-left: 1px solid var(--vscode-sideBar-border, transparent) !important; }
+	& .part.panel {
+		background-color: var(--vscode-panel-background) !important;
+		&.bottom > .composite.title { border-top: 1px solid var(--vscode-panel-border, transparent) !important; }
+		&.top { border-bottom: 1px solid var(--vscode-panel-border, transparent) !important; }
+		&.right { border-left: 1px solid var(--vscode-panel-border, transparent) !important; }
+		&.left { border-right: 1px solid var(--vscode-panel-border, transparent) !important; }
+	}
+
+	/* ---------- Activity bar ---------- */
+	& .part.activitybar {
+		/* 48px, or whatever the layout engine reserves per icon if classic.js could not hand it 48 */
+		--classic-item: calc(var(--activity-bar-action-height, 48px) + var(--activity-bar-action-gap, 0px));
+		background-color: var(--vscode-activityBar-background) !important;
+		border-color: transparent !important;
+		border-width: 0 !important;
+
+		&:is(.left, .right) { width: 100% !important; }
+		&.left { box-shadow: inset -1px 0 0 var(--vscode-activityBar-border, transparent) !important; }
+		&.right { box-shadow: inset 1px 0 0 var(--vscode-activityBar-border, transparent) !important; }
+
+		& > .content { left: 0 !important; width: 100% !important; }
+		& > .content > .composite-bar { margin-top: 0 !important; }
+		& > .content > :not(.composite-bar):last-child { margin-bottom: 0 !important; }
+		& > .content :not(.monaco-menu) > .monaco-action-bar {
+			& .action-item { margin-top: 0 !important; width: 100% !important; }
+			& .action-item > .action-label { width: 100% !important; height: var(--classic-item) !important; border-radius: 0 !important; color: var(--vscode-activityBar-inactiveForeground) !important; }
+			& .action-item:is(.checked, :hover) > .action-label { color: var(--vscode-activityBar-foreground) !important; }
+			& .action-item .active-item-indicator {
+				top: 0 !important; left: 0 !important; margin: 0 !important; width: 100% !important; height: 100% !important;
+				border-radius: 0 !important; background-color: transparent !important; outline-width: 0 !important;
+			}
+			& .action-item.checked .active-item-indicator {
+				background-color: var(--vscode-activityBar-activeBackground, transparent) !important;
+				&::before {
+					content: "" !important; position: absolute !important; top: 0 !important; width: 0 !important; height: 100% !important;
+					border-left: 2px solid var(--vscode-activityBar-activeBorder, transparent) !important;
+				}
+			}
+			& .badge:not(.compact) .badge-content { top: 24px !important; right: 8px !important; left: auto !important; font-weight: 600 !important; }
+		}
+	}
+
+	/* ---------- View titles and section headers ---------- */
+	& .part:is(.sidebar, .auxiliarybar) > .composite.title {
+		padding-left: 8px !important; padding-right: 8px !important;
+		background-color: var(--vscode-sideBarTitle-background, var(--vscode-sideBar-background)) !important;
+		& > .title-label { padding-left: 12px !important; }
+		& > .title-label h2 { font-size: 11px !important; font-weight: 400 !important; text-transform: uppercase !important; }
+	}
+	& .pane > .pane-header {
+		margin-left: 0 !important; margin-right: 0 !important; padding-left: 0 !important;
+		width: 100% !important; height: var(--header-h) !important; line-height: var(--header-h) !important; border-radius: 0 !important;
+		border-top: 1px solid var(--vscode-sideBarSectionHeader-border, transparent) !important;
+		box-sizing: border-box !important;
+		background-color: var(--vscode-sideBarSectionHeader-background) !important;
+		&::before { display: none !important; }
+		& h3.title { line-height: inherit !important; font-size: 11px !important; font-weight: 700 !important; text-transform: uppercase !important; }
+	}
+	& .split-view-view:first-child > .pane > .pane-header { border-top-color: transparent !important; }
+
+	/* ---------- Lists and trees: full-width square rows ---------- */
+	& .pane-body .monaco-list-row { left: 0 !important; right: 0 !important; width: 100% !important; }
+	& .part .monaco-list-row,
+	& .part .monaco-list .monaco-list-rows > .monaco-list-row::before { border-radius: 0 !important; }
+
+	/* ---------- Editor tabs ---------- */
+	& .part.editor .title.tabs { background-color: var(--vscode-editorGroupHeader-tabsBackground) !important; }
+	& .part.editor .tabs-and-actions-container { background-color: transparent !important; }
+	& .part.editor .tabs-and-actions-container, & .part.editor .tabs-and-actions-container > .monaco-scrollable-element { padding: 0 !important; }
+	& .part.editor .tabs-and-actions-container:not(.wrapping), & .part.editor .tabs-and-actions-container:not(.wrapping) > .monaco-scrollable-element,
+	& .part.editor .tabs-and-actions-container:not(.wrapping) .tabs-container { height: var(--tab-h) !important; }
+	& .part.editor .tabs-container { padding-bottom: 0 !important; }
+	& .part.editor .title.tabs { --tab-h: 35px; &.compact-height { --tab-h: 22px; } }
+	& .part.editor .tabs-container > .tab { height: var(--tab-h) !important; line-height: var(--tab-h) !important; min-height: 0 !important; border-top: 0 !important; border-bottom: 0 !important; }
+	& .part.editor .editor-actions { margin-bottom: 0 !important; padding: 0 8px 0 4px !important; }
+	& .part.editor .tabs-container > .tab:not(.sticky-compact) { padding-left: 10px !important; padding-right: 0 !important; }
+	& .part.editor .tabs-container > .tab.sizing-fit:not(.sticky-compact) { width: 120px !important; min-width: fit-content !important; max-width: none !important; }
+	& .part :is(.tab-fill, .tab-connected-edge, .tab-divider) { display: none !important; }
+	& .part.editor .tabs-container > .tab.tab-border-top > .tab-border-top-container {
+		display: block !important; position: absolute !important; top: 0 !important; left: 0 !important; width: 100% !important; height: 1px !important;
+		border-radius: 0 !important; background-color: var(--tab-border-top-color, var(--vscode-tab-activeBorderTop, transparent)) !important; z-index: 6;
+	}
+	& .part.editor .tabs-container > .tab {
+		border-radius: 0 !important; margin-right: 0 !important;
+		& > .monaco-icon-label { margin-top: 0 !important; margin-bottom: 0 !important; height: 100% !important; line-height: var(--tab-h) !important; &::before, & > .monaco-icon-label-container { height: var(--tab-h) !important; line-height: var(--tab-h) !important; } }
+		& > .monaco-icon-label:not([class*="monaco-decoration-itemColor"]) { color: inherit !important; }
+		& > .monaco-icon-label[class*="monaco-decoration-itemColor"] .monaco-icon-label-container { color: inherit; }
+		& > .tab-actions {
+			position: static !important; width: 28px !important; height: 100% !important; margin: 0 !important;
+			display: flex !important; align-items: center; justify-content: center; border: 0 !important; background: none !important;
+			& .action-label { color: inherit !important; }
+		}
+		& > .monaco-icon-label::after { margin-top: 0 !important; line-height: inherit !important; }
+		border-right: 1px solid var(--vscode-tab-border, transparent) !important;
+		background-image: none !important;
+		background-color: var(--vscode-tab-inactiveBackground) !important;
+		color: var(--vscode-tab-inactiveForeground) !important;
+		&::before, &::after { border-radius: 0 !important; }
+		&.sticky-compact {
+			width: 38px !important; min-width: 38px !important; max-width: 38px !important; flex-basis: 38px !important;
+			& > .tab-actions { display: none !important; }
+		}
+		&:hover { background-color: var(--vscode-tab-hoverBackground, var(--vscode-tab-inactiveBackground)) !important; }
+		&.active {
+			background-color: var(--vscode-tab-activeBackground) !important;
+			color: var(--vscode-tab-activeForeground) !important;
+		}
+	}
+	& .monaco-scrollable-element > .scrollbar > .slider { border-radius: 0 !important; }
+
+	/* ---------- Panel tabs: uppercase with an underline ---------- */
+	& .part.panel > .composite.title { padding-left: 8px !important; padding-right: 8px !important; }
+	& .part:is(.sidebar, .auxiliarybar) > .header-or-footer {
+		padding-left: 4px !important; padding-right: 4px !important; box-sizing: border-box !important;
+		background-color: var(--vscode-activityBarTop-background, transparent) !important; background-image: none !important; box-shadow: none !important; border-radius: 0 !important;
+		&.header { border-bottom: 1px solid var(--vscode-sideBarActivityBarTop-border, transparent) !important; }
+		&.footer { border-top: 1px solid var(--vscode-sideBarActivityBarTop-border, transparent) !important; }
+	}
+	& .part > :is(.composite.title, .header-or-footer) .composite-bar .action-item {
+		& > .active-item-indicator {
+			top: 0 !important; bottom: 0 !important; height: 100% !important; margin: 0 !important; transform: none !important;
+			border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; outline-width: 0 !important;
+			&::before, &::after { display: none !important; }
+		}
+		&.checked > .active-item-indicator::before {
+			display: block !important; content: "" !important; position: absolute !important; top: auto !important; bottom: 4px !important; left: 0 !important;
+			width: 100% !important; height: 0 !important; border: 0 !important; border-top: 1px solid var(--vscode-panelTitle-activeBorder) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; mask: none !important;
+		}
+		&.icon {
+			padding-left: 3px !important; padding-right: 3px !important;
+			& > .active-item-indicator { left: 2px !important; right: 2px !important; width: auto !important; }
+			&.checked > .active-item-indicator::before { bottom: 0 !important; border-top-color: var(--vscode-activityBarTop-activeBorder) !important; }
+		}
+		&:not(.icon) {
+			padding-left: 10px !important; padding-right: 10px !important;
+			text-transform: uppercase !important;
+			& > .action-label { font-size: 11px !important; line-height: 27px !important; height: 31px !important; box-sizing: border-box !important; padding: 2px !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+			& > .active-item-indicator { left: 10px !important; right: 10px !important; width: auto !important; }
+			&.checked > .action-label { color: var(--vscode-panelTitle-activeForeground) !important; }
+		}
+	}
+
+	/* ---------- Small parts: buttons, badges, command box, menus, find ---------- */
+	& :is(.monaco-toolbar, .notifications-center, .notifications-toasts, .quick-input-widget) .action-label.codicon { border-radius: 6px !important; }
+	& .monaco-count-badge { padding: 3px 5px !important; border-radius: 11px !important; font-size: 11px !important; }
+	& .quick-input-widget {
+		border-radius: 12px !important;
+		& .monaco-inputbox { border-radius: 6px !important; }
+		& .quick-input-list-entry { padding-left: 6px !important; padding-right: 6px !important; }
+		& .quick-input-list-entry-keybinding { margin-right: 8px !important; }
+	}
+	& .monaco-menu > .monaco-action-bar.vertical { border-radius: 0 !important; }
+
+	/* ---------- Notifications ---------- */
+	& .notifications-center {
+		border-radius: 4px !important;
+		& .notifications-center-header { padding-right: 5px !important; }
+		& .notifications-center-header-title { font-size: 11px !important; font-weight: 400 !important; text-transform: uppercase !important; }
+	}
+	& .notifications-list-container .notification-list-item { padding: 10px 5px !important; }
+	& .notification-list-item-icon.codicon { margin: 0 4px !important; font-size: 18px !important; line-height: 18px !important; }
+
+	/* ---------- Dialogs ---------- */
+	& .monaco-dialog-box {
+		padding: 8px !important; border-radius: 12px !important;
+		& > .dialog-message-row { padding: 0 0 0 12px !important; }
+		& > .dialog-message-row > .dialog-message-container { padding: 0 0 0 12px !important; }
+		& .dialog-message { margin: 0 0 4px !important; font-size: 14px !important; & .dialog-message-text { font-size: 14px !important; } }
+		& .dialog-message-detail { color: inherit !important; }
+		& > .dialog-buttons-row { padding-top: 20px !important; }
+	}
+
+	/* ---------- Extensions and search ---------- */
+	& .extensions-viewlet > .header { padding: 5px 12px 6px 20px !important; }
+	& .search-view .search-widgets-container { margin-right: 12px !important; }
+
+	/* ---------- Source control ---------- */
+	& .scm-view .monaco-tl-contents > :is(.resource, .resource-group, .scm-provider) { padding-right: 12px !important; }
+	& .scm-view .monaco-tl-contents > :is(.scm-input, .button-container) { padding-left: 11px !important; padding-right: 12px !important; }
+
+	/* ---------- Settings page ---------- */
+	& .settings-editor {
+		& .settings-header-controls { border-bottom: 1px solid var(--vscode-settings-headerBorder, transparent) !important; }
+		& .settings-tabs-widget .action-label {
+			padding: 7px 8px 6.5px !important; border-radius: 0 !important; background: none !important; font-weight: 400 !important;
+			border-bottom: 1px solid transparent !important;
+			&.checked { color: var(--vscode-settings-headerForeground) !important; border-bottom-color: var(--vscode-settings-headerForeground) !important; }
+		}
+		& .setting-item-contents { border-radius: 0 !important; }
+	}
+
+	/* ---------- No drag-handle dots between parts ---------- */
+	& .monaco-sash::after { display: none !important; }
+
+	/* ---------- Status bar ---------- */
+	& .part.statusbar {
+		padding: 0 !important; box-shadow: none !important;
+		&.status-border-top::after {
+			display: block !important; content: "" !important; position: absolute; top: 0; left: 0; z-index: 5; width: 100%; height: 1px;
+			background-color: var(--status-border-top-color, var(--vscode-statusBar-border, transparent)); pointer-events: none;
+		}
+		& .statusbar-item, & .statusbar-item > .statusbar-item-label { border-radius: 0 !important; }
+		& .statusbar-item.left.first-visible-item { padding-left: 2px !important; }
+		& .statusbar-item.right.last-visible-item { padding-right: 2px !important; }
+		& .statusbar-item > .statusbar-item-label { margin: 0 3px !important; padding: 0 5px !important; }
+		& .statusbar-item.compact-left > .statusbar-item-label { margin-left: 0 !important; padding-left: 3px !important; }
+		& .statusbar-item.compact-right > .statusbar-item-label { margin-right: 0 !important; padding-right: 3px !important; }
+		& .statusbar-item:is(.first-visible-item, .last-visible-item) > .statusbar-item-label { margin: 0 !important; padding: 0 8px !important; }
+	}
+
+	/* ---------- High contrast: active items keep their outlines ---------- */
+	&:is(.hc-black, .hc-light) {
+		& .part.editor .tabs-container > .tab.active { outline: 1px solid var(--vscode-contrastActiveBorder) !important; outline-offset: -5px !important; }
+		& .part:is(.panel, .auxiliarybar) > .composite.title .action-item.checked:not(.icon) > .action-label { outline: 1px solid var(--vscode-contrastActiveBorder) !important; }
+		& .part > :is(.composite.title, .header-or-footer) .composite-bar .action-item.checked > .active-item-indicator::before { display: none !important; }
+		& .part > :is(.composite.title, .header-or-footer) .composite-bar .action-item.icon.checked > .active-item-indicator { outline: 1px solid var(--vscode-contrastActiveBorder) !important; outline-offset: -1px !important; }
+	}
+}

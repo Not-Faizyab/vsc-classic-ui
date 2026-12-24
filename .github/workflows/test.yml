@@ -1,0 +1,61 @@
+name: Test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * *" # every day against the newest VS Code, so we hear about breaking changes first
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # The daily run costs minutes on a private repository, so it only runs on a public one
+    if: github.event_name != 'schedule' || !github.event.repository.private
+    strategy:
+      fail-fast: false
+      matrix:
+        quality: [stable, insider]
+        include-os: [linux, windows, mac]
+        include:
+          - { include-os: linux, os: ubuntu-latest, build: linux-x64 }
+          - { include-os: windows, os: windows-latest, build: win32-x64-archive }
+          - { include-os: mac, os: macos-latest, build: darwin-arm64 }
+    name: ${{ matrix.include-os }} (${{ matrix.quality }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - name: Package the extension
+        run: npx --yes @vscode/vsce package --allow-missing-repository --no-rewrite-relative-links -o classic-ui.vsix
+      - name: Download VS Code
+        run: |
+          curl -sSLf --retry 3 -o vscode.archive "https://update.code.visualstudio.com/latest/${{ matrix.build }}/${{ matrix.quality }}"
+          mkdir vscode
+          case "${{ matrix.include-os }}" in
+            linux) tar -xzf vscode.archive -C vscode --strip-components=1 ;;
+            windows) 7z x -bd -ovscode vscode.archive > /dev/null ;;
+            mac) ditto -x -k vscode.archive vscode ;;
+          esac
+          rm vscode.archive
+      - run: npm install --no-save --ignore-scripts playwright-core
+      - name: Run the whole story in a real VS Code
+        run: |
+          run="node e2e/run.js vscode classic-ui.vsix screenshots"
+          if [ "${{ matrix.include-os }}" = linux ]; then xvfb-run -a -s "-screen 0 1400x900x24" $run; else $run; fi
+      - name: Does macOS still open VS Code after our change?
+        if: matrix.include-os == 'mac' && !cancelled()
+        run: bash e2e/mac-gatekeeper.sh vscode
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: screenshots-${{ matrix.include-os }}-${{ matrix.quality }}
+          path: screenshots

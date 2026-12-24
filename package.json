@@ -1,0 +1,40 @@
+{
+  "name": "classic-ui",
+  "displayName": "Classic UI: bring back the old look",
+  "description": "Brings back the classic, square, compact look of VS Code, even after the built-in option is gone.",
+  "version": "0.2.0",
+  "publisher": "your-publisher-id",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/Not-Faizyab/vsc-classic-ui.git" },
+  "private": true,
+  "engines": { "vscode": "^1.147.0" },
+  "categories": ["Themes", "Other"],
+  "keywords": ["classic ui", "old ui", "modern ui", "restore", "disable modern ui", "compact"],
+  "extensionKind": ["ui"],
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "commands": [
+      { "command": "classicUI.enable", "title": "Turn On", "category": "Classic UI" },
+      { "command": "classicUI.disable", "title": "Turn Off", "category": "Classic UI" }
+    ],
+    "configuration": {
+      "title": "Classic UI",
+      "properties": {
+        "classicUI.mode": {
+          "type": "string",
+          "enum": ["auto", "native", "rebuild"],
+          "default": "auto",
+          "scope": "application",
+          "enumDescriptions": [
+            "Use VS Code's own setting while it exists, and rebuild the look once it is gone.",
+            "Only use VS Code's own setting. Never changes VS Code's files.",
+            "Always rebuild the look by adding a stylesheet to VS Code's files."
+          ],
+          "description": "How Classic UI brings back the old look."
+        }
+      }
+    }
+  },
+  "scripts": { "test": "node --test" }
+}
