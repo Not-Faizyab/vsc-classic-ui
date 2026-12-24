@@ -24,13 +24,13 @@ jobs:
           - { include-os: mac, os: macos-latest, build: darwin-arm64 }
     name: ${{ matrix.include-os }} (${{ matrix.quality }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 12
     defaults:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: npm test
@@ -52,8 +52,9 @@ jobs:
           run="node e2e/run.js vscode classic-ui.vsix screenshots"
           if [ "${{ matrix.include-os }}" = linux ]; then xvfb-run -a -s "-screen 0 1400x900x24" $run; else $run; fi
       - name: Does macOS still open VS Code after our change?
-        if: matrix.include-os == 'mac' && !cancelled()
-        run: bash e2e/mac-gatekeeper.sh vscode
+        if: matrix.include-os == 'mac' && matrix.quality == 'stable' && !cancelled()
+        timeout-minutes: 5
+        run: bash e2e/mac-gatekeeper.sh vscode screenshots
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:

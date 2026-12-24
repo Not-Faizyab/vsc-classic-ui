@@ -54,6 +54,10 @@ async function command(w, text) {
 	await w.waitForTimeout(1500);
 }
 const click = (w, label) => w.locator(".monaco-button", { hasText: label }).first().click({ timeout: 20000 });
+async function until(test) { // slow machines need longer; nothing waits longer than it has to
+	for (const end = Date.now() + 30000; Date.now() < end;) { if (await test()) { return true; } await new Promise(r => setTimeout(r, 250)); }
+	return false;
+}
 const messages = w => w.$$eval(".notification-list-item-message", e => e.map(x => x.textContent));
 async function measure(w, name) {
 	await command(w, "Notifications: Clear All Notifications");
@@ -89,10 +93,9 @@ async function measure(w, name) {
 	removeClassicOption(root);
 	const future = hash();
 	({ code, w } = await open());
-	check("option removed: the extension notices and asks", (await messages(w)).some(m => /no longer has a classic UI setting/.test(m)) && hash() === future);
+	check("option removed: the extension notices and asks", await until(async () => (await messages(w)).some(m => /no longer has a classic UI setting/.test(m))) && hash() === future);
 	await click(w, "Bring It Back");
-	await w.waitForTimeout(1500);
-	check("one click rebuilds it", patched());
+	check("one click rebuilds it", await until(patched));
 	await click(w, "Restart Now");
 	await w.waitForTimeout(4000);
 	await ready(w);
@@ -121,7 +124,7 @@ async function measure(w, name) {
 
 	restore(); removeClassicOption(root); // what the next ordinary VS Code update does
 	({ code, w } = await open());
-	check("after an ordinary update: reapplied without asking", patched());
+	check("after an ordinary update: reapplied without asking", await until(patched));
 	await command(w, "Classic UI: Turn Off");
 	await code.close();
 	check("Turn Off: VS Code's files byte for byte as before", hash() === future);

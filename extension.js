@@ -26,7 +26,7 @@ function explain(err) {
 	if (["EACCES", "EPERM", "EROFS", "EBUSY"].includes(err.code)) {
 		return "Classic UI can't change VS Code's files, because they are read-only or belong to another user. "
 			+ "Use a per-user install of VS Code, or start it once with permission to write to its own folder. "
-			+ "Snap, Flatpak and Nix installs are always read-only.";
+			+ "Snap, Flatpak and Nix installs are always read-only. On a Mac, move VS Code to the Applications folder first.";
 	}
 	return `Classic UI: ${err.message}`;
 }
